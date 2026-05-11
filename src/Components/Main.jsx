@@ -1,16 +1,17 @@
-import React from 'react'
+import React, {useEffect, useRef} from 'react'
 import IngredientsList from './IngredientsList'
 import Recipe from './Recipe'
 
 export default function Main () {
 
     const [ingredients, setIngredients] = React.useState([])
-    const [recipeShown, setRecipeShown] = React.useState(false)
     const [recipe, setRecipe] = React.useState("")
+    const recipeSection= React.useRef(null)
+    const ingredientSubmit = React.useRef(null)
 
-    const ingredientList = ingredients.map((ingredient) => {
+    const ingredientList = ingredients.map((ingredient, index) => {
         return(
-            <li key={ingredient}>{ingredient}</li>
+            <li key={index}>{ingredient}</li>
         )
     })
 
@@ -26,36 +27,46 @@ export default function Main () {
         setRecipe(data.recipe)
     }
 
-    async function toggleRecipeShown() {
-        setRecipeShown(true)
-        await fetchRecipe(ingredients)
-    }
 
-    function addIngredient (formData) {
+    function addIngredient(event) {
+        event.preventDefault()
+        const formData = new FormData(event.target)
         const newIngredient = formData.get("ingredient")
         setIngredients(prev => [...prev, newIngredient])
+        event.target.reset()
+        ingredientSubmit.current.focus()
     }
+
+    useEffect(() => {
+        if (recipe !== "") {
+            recipeSection.current.scrollIntoView({
+                behavior: "smooth"
+            })
+        }
+    }, [recipe])
 
     return (
             <main>
                 <form
-                    action={addIngredient}
+                    onSubmit={addIngredient}
                     className="ingredient-form">
                         <input
                             type="text"
                             placeholder="e.g. Oregano"
                             aria-label="Add ingredient"
                             name="ingredient"
+                            ref={ingredientSubmit}
                         />
                     <button>Add ingredient</button>
                 </form>
-                    {ingredients.length > 0 && <IngredientsList
-                                                ingredients={ingredients}
-                                                ingredientList={ingredientList}
-                                                toggleRecipeShown={toggleRecipeShown}
-                                            />
-                    }
-                {recipeShown && <Recipe recipe={recipe} />}
+                    {ingredients.length > 0 &&
+                        <IngredientsList
+                            ref={recipeSection}
+                            ingredients={ingredients}
+                            ingredientList={ingredientList}
+                            fetchRecipe={() => fetchRecipe(ingredients)}
+                        />}
+                {recipe && <Recipe recipe={recipe} />}
             </main>
             )
 }

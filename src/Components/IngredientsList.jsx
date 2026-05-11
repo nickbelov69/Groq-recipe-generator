@@ -7,10 +7,11 @@ export default function IngredientsList(props) {
             <h2>Your Ingredients:</h2>
             <ul className="ingredient-list"  aria-live="polite">{props.ingredientList}</ul>
             {props.ingredientList.length <= 3 ? "Add more ingredients" :
-                <div className="get-recipe-container">
+                <div ref={props.ref}
+                     className="get-recipe-container">
                     <h3>Ready for a recipe?</h3>
                     <p>Generate a recipe from your list of ingredients.</p>
-                    <button onClick={props.toggleRecipeShown}>Get a recipe</button>
+                    <button onClick={props.fetchRecipe}>Get a recipe</button>
                 </div>}
         </section>
     )

@@ -8,7 +8,10 @@ body  {
     background-color: #FAFAF8;
 }
 
+
 header {
+    position: sticky;
+    top: 0;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -100,4 +103,9 @@ main {
     font-family: Inter, sans-serif;
     font-size: 0.875rem;
     cursor: pointer;
+}
+
+pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
 }
